@@ -1,0 +1,125 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DroneMonitor.Pages.WarningActPage"
+             Title="无人机视频识别结果列表">
+
+    <!-- 使用 Grid：Search( Auto ) / Header( Auto ) / List( * ) / Pager( Auto ) -->
+    <Grid Padding="10" RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*">
+
+        <!-- Row 0: 搜索 -->
+        <HorizontalStackLayout Grid.Row="0" Spacing="10">
+            <Label Text="类型" VerticalOptions="Center" WidthRequest="50"/>
+            <Entry Placeholder="类型" WidthRequest="120" Text="{Binding TypeFilter}" />
+            <Label Text="开始时间" VerticalOptions="Center" WidthRequest="90"/>
+            <DatePicker Date ="{Binding StartTimeFilter}" WidthRequest="140" />
+            <Label Text="结束时间" VerticalOptions="Center" WidthRequest="90"/>
+            <DatePicker Date="{Binding EndTimeFilter}" WidthRequest="140" />
+            <Button Text="搜索" Command="{Binding SearchCommand}" />
+            <Button Text="清空" Command="{Binding ClearSearchCommand}" />
+        </HorizontalStackLayout>
+
+        <!-- Row 1: 表头（固定） -->
+        <Grid Grid.Row="1" Padding="5" BackgroundColor="LightGray"
+              ColumnDefinitions="0.3*,0,0.8*,0.3*,1*,1*,1*,1*,1*,1*,2*,1*,0.6*">
+            <Label Text="序号" Grid.Column="0" FontAttributes="Bold"/>
+            <Label Text="Id" Grid.Column="1" FontAttributes="Bold"/>
+            <Label Text="类型" Grid.Column="2" FontAttributes="Bold"/>
+            <Label Text="时长" Grid.Column="3" FontAttributes="Bold"/>
+            <Label Text="开始时间" Grid.Column="4" FontAttributes="Bold"/>
+            <Label Text="结束时间" Grid.Column="5" FontAttributes="Bold"/>
+            <Label Text="起点" Grid.Column="6" FontAttributes="Bold"/>
+            <Label Text="终点" Grid.Column="7" FontAttributes="Bold"/>
+            <Label Text="范围" Grid.Column="8" FontAttributes="Bold"/>
+            <Label Text="识别时间" Grid.Column="9" FontAttributes="Bold"/>
+            <Label Text="描述" Grid.Column="10" FontAttributes="Bold"/>
+            <Label Text="视频地址" Grid.Column="11" FontAttributes="Bold"/>
+            <Label Text="操作" Grid.Column="12" FontAttributes="Bold"/>
+        </Grid>
+
+        <!-- Row 2: CollectionView（* 行，自动滚动） -->
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding PagedWarningActs}"
+                        SelectionMode="Single"
+                        VerticalOptions="FillAndExpand"
+                        ItemsLayout="{StaticResource VerticalListLayout}">
+            <CollectionView.Resources>
+                <!-- 可选：全局设置 ItemSpacing -->
+                <LinearItemsLayout x:Key="VerticalListLayout" Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.Resources>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <!-- 固定行高 + 截断描述 -->
+                    <ContentView HeightRequest="36">
+                        <Grid Padding="5" ColumnDefinitions="0.3*,0,0.8*,0.3*,1*,1*,1*,1*,1*,1*,2*,1*,0.2*,0.2*,0.2*">
+                            <Label Text="{Binding Index}" Grid.Column="0" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding Id}" Grid.Column="1" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding Type}" Grid.Column="2" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding Duration}" Grid.Column="3" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding StartTime}" Grid.Column="4" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding EndTime}" Grid.Column="5" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding StartPoint}" Grid.Column="6" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding EndPoint}" Grid.Column="7" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding Scope}" Grid.Column="8" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding CheckTime}" Grid.Column="9" FontSize="12" VerticalOptions="Center"/>
+                            <Label Text="{Binding Description}"
+                                   Grid.Column="10"
+                                   FontSize="12"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDescriptionTapped"/>
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Label Text="{Binding VideoAddress}" Grid.Column="11" FontSize="12" VerticalOptions="Center" LineBreakMode="TailTruncation" MaxLines="1">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnVideoAddressTapped"/>
+                                </Label.GestureRecognizers>
+                            </Label>                                  
+
+                            <!-- 修改 -->
+                            <ImageButton Grid.Column="12" HeightRequest="24" WidthRequest="24"
+                                         BackgroundColor="Transparent" CommandParameter="{Binding .}"
+                                         Clicked="OnEditButtonClicked">
+                                <ImageButton.Source>
+                                    <FontImageSource FontFamily="FontAwesome" Glyph="&#xf044;" Color="Orange" Size="22"/>
+                                </ImageButton.Source>
+                            </ImageButton>
+
+                            <!-- 删除 -->
+                            <ImageButton Grid.Column="13" HeightRequest="24" WidthRequest="24"
+                                         BackgroundColor="Transparent" CommandParameter="{Binding .}"
+                                         Clicked="OnDeleteClicked">
+                                <ImageButton.Source>
+                                    <FontImageSource FontFamily="FontAwesome" Glyph="&#xf1f8;" Color="Red" Size="22"/>
+                                </ImageButton.Source>
+                            </ImageButton>
+
+                            <!-- 导航 -->
+                            <ImageButton Grid.Column="14" HeightRequest="24" WidthRequest="24"
+                                         BackgroundColor="Transparent" CommandParameter="{Binding .}"
+                                         Clicked="OnNavigateButtonClicked">
+                                <ImageButton.Source>
+                                    <FontImageSource FontFamily="FontAwesome" Glyph="&#xf279;" Color="DodgerBlue" Size="22"/>
+                                </ImageButton.Source>
+                            </ImageButton>
+                        </Grid>
+                    </ContentView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Row 3: 分页控件 -->
+        <HorizontalStackLayout Grid.Row="3" Spacing="10" HorizontalOptions="Center" Margin="10">
+            <Button Text="上一页" Command="{Binding PrevPageCommand}" />
+            <Label Text="{Binding PageInfo}" VerticalOptions="Center"/>
+            <Button Text="下一页" Command="{Binding NextPageCommand}" />
+            <Label Text="每页行数:" VerticalOptions="Center"/>
+            <Picker ItemsSource="{Binding PageSizeOptions}"
+                    SelectedItem="{Binding PageSize, Mode=TwoWay}"
+                    WidthRequest="100"/>
+        </HorizontalStackLayout>
+
+    </Grid>
+</ContentPage>

@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
+             xmlns:vm="clr-namespace:DroneMonitor.ViewModels"
+             x:Class="DroneMonitor.Pages.HomePage"
+             Title="首页">
+
+    <ContentPage.BindingContext>
+        <vm:HomeViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="10" Spacing="20">
+
+            <!-- 上半部分：告警统计 + 告警类型占比（左右两列） -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+
+                <!-- 左：告警统计 -->
+                <VerticalStackLayout Grid.Column="0" Spacing="10">
+                    <Label Text="违规告警统计" FontAttributes="Bold" FontSize="18" />
+
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" RowSpacing="20">
+
+                        <!-- 总告警数量 -->
+                        <Frame Grid.Row="0" Grid.Column="0"
+                               WidthRequest="120" HeightRequest="120"
+                               CornerRadius="60"
+                               BackgroundColor="#2196F3"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="总违规告警数" FontSize="14" TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="{Binding TotalWarnings}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- 真实告警数量 -->
+                        <Frame Grid.Row="0" Grid.Column="1"
+                               WidthRequest="120" HeightRequest="120"
+                               CornerRadius="60"
+                               BackgroundColor="#4CAF50"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="真实告警数" FontSize="14" TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="{Binding RealWarnings}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- 误报告警数量 -->
+                        <Frame Grid.Row="0" Grid.Column="2"
+                               WidthRequest="120" HeightRequest="120"
+                               CornerRadius="60"
+                               BackgroundColor="#F44336"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="误报违规告警数" FontSize="14" TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="{Binding FalseWarnings}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- 检测视频段数 -->
+                        <Frame Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                               WidthRequest="120" HeightRequest="120"
+                               CornerRadius="60"
+                               BackgroundColor="#9C27B0"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="检测视频数" FontSize="14" TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="{Binding VideoSegments}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- 有告警视频段数 -->
+                        <Frame Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                               WidthRequest="120" HeightRequest="120"
+                               CornerRadius="60"
+                               BackgroundColor="#FF9800"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="有违规告警视频数" FontSize="14" TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="{Binding WarningVideoSegments}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- 右：告警类型占比 -->
+                <VerticalStackLayout Grid.Column="1" Spacing="10">
+                    <Label Text="违规告警类型占比" FontAttributes="Bold" FontSize="18"/>
+                    <syncfusion:SfCircularChart HeightRequest="200">
+                        <syncfusion:SfCircularChart.Series>
+                            <syncfusion:PieSeries ItemsSource="{Binding WarningTypeData}"
+                                                  XBindingPath="Label"
+                                                  YBindingPath="Value"
+                                                  ShowDataLabels="True"/>
+                        </syncfusion:SfCircularChart.Series>
+                    </syncfusion:SfCircularChart>
+                </VerticalStackLayout>
+
+            </Grid>
+
+            <!-- 下半部分：柱状图 -->
+            <Label Text="按月份统计柱状图" FontAttributes="Bold"/>
+            <syncfusion:SfCartesianChart HeightRequest="260">
+                <syncfusion:SfCartesianChart.XAxes>
+                    <syncfusion:CategoryAxis/>
+                </syncfusion:SfCartesianChart.XAxes>
+                <syncfusion:SfCartesianChart.YAxes>
+                    <syncfusion:NumericalAxis/>
+                </syncfusion:SfCartesianChart.YAxes>
+                <syncfusion:ColumnSeries ItemsSource="{Binding MonthData}"
+                                         XBindingPath="Category"
+                                         YBindingPath="Value"                                         
+                                         ShowDataLabels="True"
+                                         Fill="DodgerBlue"/>
+            </syncfusion:SfCartesianChart>
+
+            <!-- 下半部分：折线图 -->
+            <Label Text="按年份统计折线图" FontAttributes="Bold"/>
+            <syncfusion:SfCartesianChart HeightRequest="260">
+                <syncfusion:SfCartesianChart.XAxes>
+                    <syncfusion:CategoryAxis/>
+                </syncfusion:SfCartesianChart.XAxes>
+                <syncfusion:SfCartesianChart.YAxes>
+                    <syncfusion:NumericalAxis/>
+                </syncfusion:SfCartesianChart.YAxes>
+                <syncfusion:LineSeries ItemsSource="{Binding YearData}"
+                                       XBindingPath="Category"
+                                       YBindingPath="Value"
+                                       ShowDataLabels="True"/>
+            </syncfusion:SfCartesianChart>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

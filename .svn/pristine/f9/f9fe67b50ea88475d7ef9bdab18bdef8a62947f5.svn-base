@@ -1,0 +1,179 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="DroneMonitor.Pages.LabelerPage"
+             Title="视频打标工具">
+
+    
+    <!-- 改为两列：左侧主区，右侧标签区(宽200) -->
+    <Grid ColumnDefinitions="*,200" RowDefinitions="Auto,Auto,*,Auto">
+
+        <Frame Grid.Row="0" Grid.Column="0"
+Margin="12,16,12,12"
+Padding="12"
+CornerRadius="8"
+HasShadow="True"
+BackgroundColor="#F9F9F9">
+            <!-- 顶部操作（跨两列） -->
+        <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+      Padding="8"
+      ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+
+            <!-- 左侧：选择视频按钮 -->
+            <Button Grid.Column="0"
+            Text="📂选择视频"
+            Command="{Binding SelectVideoCommand}"
+            BackgroundColor="#9C27B0"
+            TextColor="White"
+            Margin="0,0,8,0"/>
+
+            <!-- 左侧：文件名 -->
+            <Label Grid.Column="1"
+           Text="{Binding VideoFileName}"
+           VerticalOptions="Center"
+           LineBreakMode="TailTruncation"/>
+
+            <!-- 右侧：绘图相关按钮 -->
+            <Button Grid.Column="2"
+            Text="{Binding DrawingSessionButtonText}"
+            Command="{Binding ToggleDrawingSessionCommand}"
+            BackgroundColor="DodgerBlue"
+            IsEnabled="{Binding IsDrawingButtonActive}"
+            Margin="8,0"/>
+
+            <Button Grid.Column="3"
+            Text="🔺自由绘制"
+            Command="{Binding StartPolygonCommand}"
+            IsEnabled="{Binding IsDrawingSessionActive}"
+            Margin="8,0"/>
+
+            <Button Grid.Column="4"
+            Text="▭绘制矩形"
+            Command="{Binding StartRectangleCommand}"
+            IsEnabled="{Binding IsDrawingSessionActive}"
+            Margin="8,0"/>
+
+            <Button Grid.Column="5"
+            Text="❌清除绘图"
+            Command="{Binding ClearDrawingCommand}"
+            IsEnabled="{Binding IsDrawingSessionActive}"
+            Margin="8,0"/>
+        </Grid>
+            </Frame>
+
+        <!-- 视频区域 + 覆盖层（左列） -->        
+        <Grid Grid.Row="2" Grid.Column="0" x:Name="videoContainer">
+            <toolkit:MediaElement x:Name="media"
+                          Source="{Binding VideoFilePath}"
+                          ShouldAutoPlay="True"
+                          ShouldShowPlaybackControls="True"
+                          Aspect="AspectFit"
+                          MediaOpened="OnMediaOpened"/>
+
+            <GraphicsView x:Name="overlay"
+                          IsVisible="True"
+                          InputTransparent="True"
+                          ZIndex="1"
+                          Drawable="{Binding PolygonDrawable}"
+                          VerticalOptions="FillAndExpand"
+                          HorizontalOptions="FillAndExpand">
+                <GraphicsView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOverlayTapped" />
+                    <PanGestureRecognizer PanUpdated="OnPanUpdated" />
+                </GraphicsView.GestureRecognizers>
+            </GraphicsView>
+        </Grid>
+
+        <!-- 底部设置（左列，增加卡片和间隔） -->
+        <Frame Grid.Row="3" Grid.Column="0"
+       Margin="12,16,12,12"
+       Padding="12"
+       CornerRadius="8"
+       HasShadow="True"
+       BackgroundColor="#F9F9F9">
+
+            <StackLayout Orientation="Horizontal" Spacing="12">
+                <Label Text="打标视频段:" VerticalOptions="Center"/>
+
+                <Button Text="🟢起始设定" 
+                        BackgroundColor="SteelBlue"
+                Command="{Binding SetStartFrameCommand}" 
+                IsEnabled="{Binding IsDrawingButtonActive}" />
+
+                <Label Text="起始时刻:" VerticalOptions="Center"/>
+                <Entry Text="{Binding StartSeconds}" 
+               WidthRequest="60" 
+               Keyboard="Numeric"/>
+
+                <Button Text="🔴结束设定" 
+                        BackgroundColor="SteelBlue"
+                Command="{Binding SetEndFrameCommand}"
+                IsEnabled="{Binding IsDrawingButtonActive}" />
+
+                <Label Text="结束时刻:" VerticalOptions="Center"/>
+                <Entry Text="{Binding EndSeconds}" 
+               WidthRequest="60" 
+               Keyboard="Numeric"/>
+
+                <Label Text="打标帧间隔:" VerticalOptions="Center"/>
+                <Entry Text="{Binding FrameInterval}" 
+               WidthRequest="60" 
+               Keyboard="Numeric"/>
+
+                <Button Text="📂选择输出目录" Command="{Binding SelectOutputFolderCommand}" 
+                        BackgroundColor="MediumSeaGreen"/>
+                <Button Text="🧪确定取样" Command="{Binding ExtractFramesCommand}"
+                        BackgroundColor="MediumSeaGreen"/>
+                <Button Text="👀结果查看" Command="{Binding BrowseSamplesCommand}" 
+                        BackgroundColor="MediumSeaGreen"/>
+            </StackLayout>
+        </Frame>
+
+
+        <!-- 右侧标签区（卡片风格，美观分隔） -->
+        <Frame Grid.Row="1" Grid.RowSpan="3" Grid.Column="1"
+           Padding="12"
+           Margin="8"
+           CornerRadius="8"
+           HasShadow="True"
+           BackgroundColor="#FFFFFF">
+
+            <!-- 右侧标签区（文字叠加在复选框上） 特别注意，下面没有好的办法，用空格来控制间隔-->
+            <StackLayout Grid.Row="1" Grid.RowSpan="3" Grid.Column="1" Padding="4" Spacing="4">
+                <Label Text="标签选择" FontAttributes="Bold" FontSize="16" HorizontalOptions="Start"/>
+
+                <!-- 游泳 -->
+                <Grid HeightRequest="36" HorizontalOptions="Start">
+                    <Label Text="         游泳" FontSize="16"  HorizontalOptions="Start" VerticalOptions="Center"/>
+                    <CheckBox IsChecked="{Binding IsSwimming}" WidthRequest="1" HeightRequest="24" HorizontalOptions="Start" />
+                </Grid>
+
+                <!-- 钓鱼 -->
+                <Grid HeightRequest="36" HorizontalOptions="Start">
+                    <Label Text="         钓鱼" FontSize="16" HorizontalOptions="Start" VerticalOptions="Center"/>
+                    <CheckBox IsChecked="{Binding IsFishing}" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start"/>
+                </Grid>
+
+                <!-- 挖掘机开挖 -->
+                <Grid HeightRequest="36" HorizontalOptions="Start">
+                    <Label Text="         挖掘机开挖" FontSize="16" HorizontalOptions="Start" VerticalOptions="Center"/>
+                    <CheckBox IsChecked="{Binding IsExcavating}" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start"/>
+                </Grid>
+
+                <!-- 桔杆焚烧 -->
+                <Grid HeightRequest="36" HorizontalOptions="Start">
+                    <Label Text="         桔杆焚烧" FontSize="16" HorizontalOptions="Start" VerticalOptions="Center"/>
+                    <CheckBox IsChecked="{Binding IsBurning}" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start"/>
+
+                </Grid>
+
+                <!-- 固体废弃物倾倒 -->
+                <Grid HeightRequest="36" HorizontalOptions="Start">
+                    <Label Text="         固体废弃物倾倒" FontSize="16" HorizontalOptions="Start" VerticalOptions="Center"/>
+                    <CheckBox IsChecked="{Binding IsDumping}" WidthRequest="24" HeightRequest="24" HorizontalOptions="Start"/>
+                </Grid>
+            </StackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>

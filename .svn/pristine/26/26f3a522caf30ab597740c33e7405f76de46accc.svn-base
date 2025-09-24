@@ -1,0 +1,261 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DroneMonitor.ViewModels"
+             xmlns:m="clr-namespace:DroneMonitor.Models"
+             x:Class="DroneMonitor.Pages.TrainingPage"
+             Title="识别模型训练">
+
+    <ContentPage.BindingContext>
+        <vm:TrainingViewModel />
+    </ContentPage.BindingContext>
+
+    <!-- 定义全局按钮样式 -->
+    <ContentPage.Resources>
+        <Style TargetType="Button">
+            <Setter Property="WidthRequest" Value="150"/>
+            <Setter Property="HeightRequest" Value="40"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="10,20" RowSpacing="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 上半部分：训练模块 -->
+        <Frame Grid.Row="0"
+               BorderColor="#DDD"
+               CornerRadius="12"
+               Padding="15"
+               HasShadow="True"
+               BackgroundColor="WhiteSmoke"
+               HorizontalOptions="FillAndExpand">
+            <Grid ColumnSpacing="20" HorizontalOptions="FillAndExpand" >
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左列：数据配置 + 训练参数 -->
+                <ScrollView Grid.Column="0" HorizontalOptions="FillAndExpand">
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="🧠 模型训练" FontAttributes="Bold" FontSize="20"/>
+
+                        <!-- 数据配置 -->
+                        <Frame BorderColor="#DDD"
+                               CornerRadius="12"
+                               Padding="15"
+                               HasShadow="True"
+                               BackgroundColor="WhiteSmoke"
+                               HorizontalOptions="FillAndExpand">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="📑 数据配置" FontAttributes="Bold" FontSize="16"/>
+
+                                <!-- 训练集路径 -->
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Label Text="训练集路径:" WidthRequest="100" VerticalOptions="Center"/>
+                                    <Entry x:Name="TrainPathEntry" Placeholder="选择训练集路径" Grid.Column="1" Text="{Binding SelectedTrainFolder}" HorizontalOptions="FillAndExpand"/>
+                                    <Button Text="📂 选择" 
+                                            Command="{Binding SelectTrainFolderCommand}" 
+                                            BackgroundColor="#9C27B0"
+                                            TextColor="White"
+                                            WidthRequest="100"
+                                            Grid.Column="2"/>
+                                </Grid>
+
+                                <!-- 验证集路径 -->
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Label Text="验证集路径:" WidthRequest="100" VerticalOptions="Center"/>
+                                    <Entry x:Name="ValPathEntry" Placeholder="选择验证集路径" Grid.Column="1" Text="{Binding SelectedValFolder}" HorizontalOptions="FillAndExpand"/>
+                                    <Button Text="📂 选择" 
+                                            Command="{Binding SelectValFolderCommand}" 
+                                            BackgroundColor="#9C27B0"
+                                            TextColor="White"
+                                            WidthRequest="100"
+                                            Grid.Column="2"/>
+                                </Grid>
+
+                                <!-- 类别数 + 图像大小 + 批大小 -->
+                                <Grid ColumnDefinitions="Auto,150,Auto,150,Auto,150" ColumnSpacing="12">
+                                    <Label Text="类别数:" Grid.Column="0" VerticalOptions="Center"/>
+                                    <Entry x:Name="ClassEntry" Keyboard="Numeric" Text="5" Grid.Column="1" WidthRequest="150"/>
+
+                                    <Label Text="图像大小:" Grid.Column="2" VerticalOptions="Center"/>
+                                    <Entry x:Name="ImgSizeEntry" Keyboard="Numeric" Text="640" Grid.Column="3" WidthRequest="150"/>
+
+                                    <Label Text="批大小:" Grid.Column="4" VerticalOptions="Center"/>
+                                    <Entry x:Name="BatchEntry" Keyboard="Numeric" Text="16" Grid.Column="5" WidthRequest="150"/>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- 训练参数 -->
+                        <Frame BorderColor="#DDD"
+                               CornerRadius="12"
+                               Padding="15"
+                               HasShadow="True"
+                               BackgroundColor="WhiteSmoke"
+                               HorizontalOptions="FillAndExpand">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="🛠️ 训练参数" FontAttributes="Bold" FontSize="16"/>
+
+                                <!-- 模型选择 -->
+                                <HorizontalStackLayout>
+                                    <Label Text="模型:" WidthRequest="100"/>
+                                    <Picker x:Name="ModelPicker" WidthRequest="300">
+                                        <Picker.Items>
+                                            <x:String>yolov8n</x:String>
+                                            <x:String>yolov8s</x:String>
+                                            <x:String>yolov8m</x:String>
+                                            <x:String>yolov8l</x:String>
+                                            <x:String>yolov8x</x:String>
+                                        </Picker.Items>
+                                    </Picker>
+                                </HorizontalStackLayout>
+
+                                <!-- 训练轮数 + 学习率 -->
+                                <HorizontalStackLayout>
+                                    <Label Text="训练轮数:" WidthRequest="100"/>
+                                    <Entry x:Name="EpochsEntry" Keyboard="Numeric" Text="100" WidthRequest="200"/>
+
+                                    <Label Text="     学习率:" WidthRequest="100"/>
+                                    <Entry x:Name="LrEntry" Keyboard="Numeric" Text="0.01" WidthRequest="200"/>
+                                </HorizontalStackLayout>
+
+                                <!-- 优化器 + 权重衰减 -->
+                                <HorizontalStackLayout>
+                                    <Label Text="优化器:" WidthRequest="100"/>
+                                    <Picker x:Name="OptPicker" WidthRequest="200">
+                                        <Picker.Items>
+                                            <x:String>SGD</x:String>
+                                            <x:String>Adam</x:String>
+                                            <x:String>AdamW</x:String>
+                                        </Picker.Items>
+                                    </Picker>
+
+                                    <Label Text="     权重衰减:" WidthRequest="100"/>
+                                    <Entry x:Name="WeightDecayEntry" Keyboard="Numeric" Text="0.0005" WidthRequest="200"/>
+                                </HorizontalStackLayout>
+
+                                <!-- 数据增强 -->
+                                <HorizontalStackLayout>
+                                    <Label Text="数据增强:" WidthRequest="100"/>
+                                    <CheckBox/>
+                                    <Label Text="Mosaic"/>
+                                    <CheckBox/>
+                                    <Label Text="MixUp"/>
+                                    <CheckBox/>
+                                    <Label Text="Flip"/>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- 右列：训练控制 + 结果指标 -->
+                <ScrollView Grid.Column="1" HorizontalOptions="FillAndExpand">
+                    <VerticalStackLayout Spacing="20">
+                        <!-- 训练控制 -->
+                        <Frame BorderColor="#DDD"
+                               CornerRadius="12"
+                               Padding="15"
+                               HasShadow="True"
+                               BackgroundColor="WhiteSmoke"
+                               HorizontalOptions="FillAndExpand">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="⚙️ 训练控制" FontAttributes="Bold" FontSize="16"/>
+                                <HorizontalStackLayout>
+                                    <Button Text="▶️ 开始训练" Command="{Binding TrainCommand}" BackgroundColor="DodgerBlue" TextColor="White"/>
+                                    <Button Text="⏹ 停止训练" Command="{Binding StopCommand}" BackgroundColor="Tomato" TextColor="White"/>
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding TrainingStatus}" FontSize="14" TextColor="DarkGreen" HorizontalOptions="Start" />
+                                <ProgressBar Progress="{Binding TrainingProgress}" />
+                                <Editor HeightRequest="150" IsReadOnly="True" Text="{Binding TrainingLog}" />
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- 结果指标 -->
+                        <Frame BorderColor="#DDD"
+                               CornerRadius="12"
+                               Padding="15"
+                               HasShadow="True"
+                               BackgroundColor="WhiteSmoke"
+                               HorizontalOptions="FillAndExpand">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="📊 结果指标" FontAttributes="Bold" FontSize="16"/>
+                                <Editor HeightRequest="100" IsReadOnly="True" Text="{Binding FinalMetrics}" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
+        </Frame>
+
+        <!-- 下半部分：模型查看（训练结果） -->
+        <ScrollView Grid.Row="1" HorizontalOptions="FillAndExpand">
+            <VerticalStackLayout Spacing="20">
+                <Frame BorderColor="#DDD"
+                       CornerRadius="12"
+                       Padding="10"
+                       HasShadow="True"
+                       BackgroundColor="WhiteSmoke"
+                       HorizontalOptions="FillAndExpand">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="🔎 模型查看（训练结果）" FontAttributes="Bold" FontSize="20"/>
+                        <HorizontalStackLayout Spacing="10">
+                            <Label Text="模型总数：" />
+                            <Label Text="{Binding ModelCount}" FontSize="22" TextColor="Blue" FontAttributes="Bold"/>
+                        </HorizontalStackLayout>
+
+                        <CollectionView ItemsSource="{Binding WarningItems}" HeightRequest="330">
+                            <CollectionView.Header>
+                                <Grid Padding="0,0,0,8" ColumnDefinitions="0.3*,1*,1*,2*,1.2*,2*,0.4*" BackgroundColor="#EEEEEE">
+                                    <Label Text="序号" Grid.Column="0" FontAttributes="Bold"/>
+                                    <Label Text="识别类型" Grid.Column="1" FontAttributes="Bold"/>
+                                    <Label Text="模型名称" Grid.Column="2" FontAttributes="Bold"/>
+                                    <Label Text="结果指标" Grid.Column="3" FontAttributes="Bold"/>
+                                    <Label Text="训练时间" Grid.Column="4" FontAttributes="Bold"/>
+                                    <Label Text="存储位置" Grid.Column="5" FontAttributes="Bold"/>
+                                    <Label Text="操作" Grid.Column="6" FontAttributes="Bold"/>
+                                </Grid>
+                            </CollectionView.Header>
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="m:WarningItem">
+                                    <Grid ColumnDefinitions="0.3*,1*,1*,2*,1.2*,2*,0.2*,0.2*" Padding="0,4" BackgroundColor="{Binding RowBackground}">
+                                        <Label Text="{Binding Id}" Grid.Column="0"/>
+                                        <Label Text="{Binding Type}" Grid.Column="1"/>
+                                        <Label Text="{Binding Name}" Grid.Column="2"/>
+                                        <Label Text="{Binding Result}" Grid.Column="3"/>
+                                        <Label Text="{Binding TrainDate}" Grid.Column="4"/>
+                                        <Label Text="{Binding Path}" Grid.Column="5"/>
+
+                                        <ImageButton Grid.Column="6" HeightRequest="24" WidthRequest="24"
+                                                     BackgroundColor="Transparent" CommandParameter="{Binding .}"
+                                                     Clicked="OnEditButtonClicked">
+                                            <ImageButton.Source>
+                                                <FontImageSource FontFamily="FontAwesome" Glyph="&#xf044;" Color="Orange" Size="22"/>
+                                            </ImageButton.Source>
+                                        </ImageButton>
+
+                                        <ImageButton Grid.Column="7" HeightRequest="24" WidthRequest="24"
+                                                     BackgroundColor="Transparent" CommandParameter="{Binding .}"
+                                                     Clicked="OnDeleteClicked">
+                                            <ImageButton.Source>
+                                                <FontImageSource FontFamily="FontAwesome" Glyph="&#xf1f8;" Color="Red" Size="22"/>
+                                            </ImageButton.Source>
+                                        </ImageButton>
+
+                                        <BoxView Grid.ColumnSpan="8" HeightRequest="1" VerticalOptions="End" BackgroundColor="#DDDDDD"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

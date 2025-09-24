@@ -1,0 +1,81 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.DataGrid;assembly=Syncfusion.Maui.DataGrid"
+             x:Class="DroneMonitor.Pages.ActRecordPage"
+             Title="Syncfusion DataGrid Example">
+
+    <Grid Padding="10" RowDefinitions="Auto,*,Auto">
+
+        <!-- 标题 -->
+        <Label Text="员工信息表" 
+               FontSize="18" 
+               FontAttributes="Bold"
+               Grid.Row="0" />
+
+        <!-- 搜索条件 -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="10" VerticalOptions="Center">
+            <Entry Placeholder="输入姓名"
+                   Text="{Binding SearchName}" 
+                   WidthRequest="150"/>
+
+            <DatePicker Date="{Binding SearchDate}" 
+                        Format="yyyy-MM-dd"
+                        WidthRequest="150"/>
+
+            <Button Text="查询" Command="{Binding SearchCommand}" />
+        </HorizontalStackLayout>
+        
+        <!-- DataGrid 占满中间区域 -->
+        <syncfusion:SfDataGrid x:Name="dataGrid"                               
+                               Grid.Row="1"
+                               ItemsSource="{Binding PagedEmployees}"
+                               GridLinesVisibility="Both"
+                               HeaderGridLinesVisibility="Both"
+                               RowHeight="32"
+                               HeaderRowHeight="36"
+                               AllowTriStateSorting="True"
+                               ColumnWidthMode="Fill"
+                               VerticalOptions="FillAndExpand"
+                               HorizontalOptions="FillAndExpand">
+
+            <syncfusion:SfDataGrid.Columns>
+                <syncfusion:DataGridTextColumn HeaderText="ID" MappingName="EmployeeID" />
+                <syncfusion:DataGridTextColumn HeaderText="姓名" MappingName="Name" />
+                <syncfusion:DataGridTextColumn HeaderText="部门" MappingName="Department" />
+                <syncfusion:DataGridTextColumn HeaderText="入职日期" MappingName="JoiningDate" 
+                                               Format="{}{0:yyy-MM-dd HH:mm:ss}" />
+                <syncfusion:DataGridNumericColumn HeaderText="薪水" MappingName="Salary" />
+
+                <!-- 自定义模板列（带按钮） -->
+                <syncfusion:DataGridTemplateColumn HeaderText="操作">
+                    <syncfusion:DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ImageButton HeightRequest="24"
+                                         WidthRequest="24"
+                                         BackgroundColor="Transparent"
+                                         Command="{Binding BindingContext.NavigateCommand, Source={x:Reference Name=dataGrid}}"
+                                         CommandParameter="{Binding .}">
+                                <ImageButton.Source>
+                                    <FontImageSource FontFamily="FontAwesome" 
+                                                     Glyph="&#xf279;"  
+                                                     Color="DodgerBlue" 
+                                                     Size="22"/>
+                                </ImageButton.Source>
+                            </ImageButton>
+                        </DataTemplate>
+                    </syncfusion:DataGridTemplateColumn.CellTemplate>
+                </syncfusion:DataGridTemplateColumn>
+            </syncfusion:SfDataGrid.Columns>
+        </syncfusion:SfDataGrid>
+
+        <!-- 分页控件 -->
+        <HorizontalStackLayout Grid.Row="2" 
+                               Spacing="10" 
+                               HorizontalOptions="Center" 
+                               Margin="10">
+            <Button Text="上一页" Command="{Binding PrevPageCommand}" />
+            <Label Text="{Binding PageInfo}" VerticalOptions="Center" />
+            <Button Text="下一页" Command="{Binding NextPageCommand}" />
+        </HorizontalStackLayout>
+    </Grid>
+</ContentPage>

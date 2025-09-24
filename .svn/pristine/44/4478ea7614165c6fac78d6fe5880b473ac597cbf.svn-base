@@ -1,0 +1,199 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:DroneMonitor.Resources.Styles"
+             xmlns:am="clr-namespace:Microsoft.Maui.ApplicationModel;assembly=Microsoft.Maui.Essentials"
+             xmlns:v="clr-namespace:DroneMonitor.Views"
+             xmlns:vm="clr-namespace:DroneMonitor.ViewModels"
+             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             ios:Page.UseSafeArea="True"
+             Title="Settings"
+             Shell.NavBarIsVisible="{OnIdiom False, Desktop=False}"
+             x:Class="DroneMonitor.Pages.SettingsPage"
+             x:DataType="vm:SettingsViewModel">
+
+    <ContentPage.Resources>
+        <ControlTemplate x:Key="ThemeRadioTemplate">
+            <Border Stroke="{StaticResource Background_Mid}"
+                    BackgroundColor="Transparent"
+                    HeightRequest="120"
+                    WidthRequest="100"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Start"
+                    Padding="0">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CheckedStates">
+                            <VisualState x:Name="Checked">
+                                <VisualState.Setters>
+                                    <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                    <Setter TargetName="Check" Property="Opacity" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Unchecked">
+                                <VisualState.Setters>
+                                    <Setter Property="Stroke" Value="{StaticResource Background_Mid}" />
+                                    <Setter TargetName="Check" Property="Opacity" Value="0" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </VisualStateManager.VisualStateGroups>
+
+                <Grid>
+                    <Grid WidthRequest="18" HeightRequest="18" Margin="0,8,8,0"
+                          HorizontalOptions="End" VerticalOptions="Start">
+                        <Ellipse Stroke="{StaticResource DarkGray}" WidthRequest="16" HeightRequest="16"
+                                 StrokeThickness="0.5" VerticalOptions="Center" HorizontalOptions="Center" Fill="White" />
+                        <Ellipse x:Name="Check" WidthRequest="8" HeightRequest="8"
+                                 Stroke="{StaticResource Primary}" Fill="{StaticResource Primary}"
+                                 VerticalOptions="Center" HorizontalOptions="Center" />
+                    </Grid>
+                    <ContentPresenter />
+                </Grid>
+            </Border>
+        </ControlTemplate>
+    </ContentPage.Resources>
+
+    <ScrollView Margin="{OnIdiom Phone=15, Default=25}">
+        <VerticalStackLayout Spacing="15">
+
+            <!-- 系统信息卡片 -->
+            <Frame CornerRadius="10"
+                   Padding="15"
+                   HasShadow="True"
+                   BackgroundColor="{StaticResource SecondaryBackground}">
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- 系统标题 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Label Text="系统标题"
+                               VerticalOptions="Center"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               Margin="0,0,10,0"/>
+                        <Entry Grid.Column="1"
+                               Placeholder="请输入系统标题"
+                               Text="{Binding SystemTitle, Mode=TwoWay}"
+                               VerticalOptions="Center"
+                               FontSize="14"
+                               HorizontalOptions="FillAndExpand"/>
+                        <!-- 占位 -->
+                        <BoxView Grid.Column="2" WidthRequest="0"/>
+                    </Grid>
+
+                    <!-- 系统版本 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Label Text="系统版本"
+                               VerticalOptions="Center"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               Margin="0,0,10,0"/>
+                        <Entry Grid.Column="1"
+                               Placeholder="请输入系统版本"
+                               Text="{Binding SystemVersion, Mode=TwoWay}"
+                               VerticalOptions="Center"
+                               FontSize="14"
+                               HorizontalOptions="FillAndExpand"/>
+                        
+                    </Grid>
+                    <!-- 版权 -->
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Label Text="版权信息"
+                           VerticalOptions="Center"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           Margin="0,0,10,0"/>
+                        <Entry Grid.Column="1"
+                           Placeholder="请输入版权信息"
+                           Text="{Binding SystemCopyright, Mode=TwoWay}"
+                           VerticalOptions="Center"
+                           FontSize="14"
+                           HorizontalOptions="FillAndExpand"/>
+
+                    </Grid>
+                    <Grid>
+                        <Button Text="💾 保存" 
+                            Command="{Binding SaveSystemInfoCommand}" 
+                            BackgroundColor="#9C27B0"
+                            TextColor="White"
+                            HorizontalOptions="Center"/>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- 主题选择卡片 -->
+            <Frame CornerRadius="10"
+                   Padding="15"
+                   HasShadow="True"
+                   BackgroundColor="{StaticResource SecondaryBackground}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="主题"
+                           FontSize="16"
+                           FontAttributes="Bold" />
+
+                    <StackLayout HorizontalOptions="FillAndExpand"
+                                 Orientation="Horizontal"
+                                 Spacing="12"
+                                 RadioButtonGroup.GroupName="AppTheme">
+                        <StackLayout.Resources>
+                            <Style TargetType="RadioButton">
+                                <Setter Property="ControlTemplate"
+                                        Value="{StaticResource ThemeRadioTemplate}" />
+                            </Style>
+                        </StackLayout.Resources>
+
+                        <!-- 默认主题 -->
+                        <RadioButton Value="{x:Static am:AppTheme.Unspecified}"
+                                     IsChecked="True"
+                                     CheckedChanged="RadioButton_CheckedChanged">
+                            <RadioButton.Content>
+                                <Grid>
+                                    <Image VerticalOptions="Center"
+                                           HorizontalOptions="Center"
+                                           WidthRequest="50"
+                                           HeightRequest="50"
+                                           Source="{FontImage FontFamily=FontAwesome, Glyph={x:Static local:IconFont.Mobile}, Color={StaticResource MidGray}, Size=42}" />
+                                    <Label Text="Default" VerticalOptions="End" HorizontalOptions="Center" FontSize="12"/>
+                                </Grid>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <!-- Dark -->
+                        <RadioButton Value="{x:Static am:AppTheme.Dark}"
+                                     CheckedChanged="RadioButton_CheckedChanged">
+                            <RadioButton.Content>
+                                <Grid>
+                                    <Image VerticalOptions="Center"
+                                           HorizontalOptions="Center"
+                                           WidthRequest="50"
+                                           HeightRequest="50"
+                                           Source="{FontImage FontFamily=FontAwesome, Glyph={x:Static local:IconFont.Lightbulb}, Color=Black, Size=42}" />
+                                    <Label Text="Dark" VerticalOptions="End" HorizontalOptions="Center" FontSize="12"/>
+                                </Grid>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <!-- Light -->
+                        <RadioButton Value="{x:Static am:AppTheme.Light}"
+                                     CheckedChanged="RadioButton_CheckedChanged">
+                            <RadioButton.Content>
+                                <Grid>
+                                    <Image VerticalOptions="Center"
+                                           HorizontalOptions="Center"
+                                           WidthRequest="50"
+                                           HeightRequest="50"
+                                           Source="{FontImage FontFamily=FontAwesome, Glyph={x:Static local:IconFont.Lightbulb}, Color=White, Size=42}" />
+                                    <Label Text="Light" VerticalOptions="End" HorizontalOptions="Center" FontSize="12"/>
+                                </Grid>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                    </StackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

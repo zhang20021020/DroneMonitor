@@ -1,0 +1,7 @@
+1.运行sqlite3.exe
+2.输入：.open sqlite_detect.db
+3.输入：.table
+4. select * from xx;
+5.查看user表结构：
+select * from sqlite_master where type="table" and name="user";
+Insert into WarningAct(Type,Duration,StartTime,EndTime,StartPoint,EndPoint,Scope,Description) values('游泳',30,'2025-8-28 12:31:20','2025-8-28 13:11:10',130,340,'','非法游泳')

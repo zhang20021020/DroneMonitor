@@ -1,0 +1,169 @@
+﻿using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input; // 必须加上
+
+namespace DroneMonitor.ViewModels
+{
+	public interface HomeINotifyPropertyChanged : INotifyPropertyChanged { }
+
+	public class PieData
+	{
+		public string Label { get; set; }
+		public double Value { get; set; }
+	}
+
+	public class BarData
+	{
+		public string Category { get; set; }
+		public double Value { get; set; }
+	}
+
+	// 用于圆弧图（RadialBarSeries）
+	public class ArcData
+	{
+		public string Label { get; set; }
+		public double Value { get; set; }
+	}
+
+	public class HomeViewModel : HomeINotifyPropertyChanged
+	{
+		public event PropertyChangedEventHandler PropertyChanged;
+		protected void OnPropertyChanged(string propertyName)
+			=> PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+		private int totalWarnings;
+		public int TotalWarnings
+		{
+			get => totalWarnings;
+			set { if (totalWarnings != value) { totalWarnings = value; OnPropertyChanged(nameof(TotalWarnings)); } }
+		}
+		
+		private int realWarnings;
+		public int RealWarnings
+		{
+			get => realWarnings;
+			set { if (realWarnings != value) { realWarnings = value; OnPropertyChanged(nameof(RealWarnings)); } }
+		}
+
+		private int falseWarnings;
+		public int FalseWarnings
+		{
+			get => falseWarnings;
+			set { if (falseWarnings != value) { falseWarnings = value; OnPropertyChanged(nameof(FalseWarnings)); } }
+		}
+
+		private int videoSegments;
+		public int VideoSegments
+		{
+			get => videoSegments;
+			set { if (videoSegments != value) { videoSegments = value; OnPropertyChanged(nameof(VideoSegments)); } }
+		}
+		
+
+		private int warningVideoSegments;
+		public int WarningVideoSegments
+		{
+			get => warningVideoSegments;
+			set { if (warningVideoSegments != value) { warningVideoSegments = value; OnPropertyChanged(nameof(WarningVideoSegments)); } }
+		}
+
+		private int RecognitionWarningCount;
+		public int recognitionWarningCount
+		{
+			get => recognitionWarningCount;
+			set { if (recognitionWarningCount != value) { recognitionWarningCount = value; OnPropertyChanged(nameof(RecognitionWarningCount)); } }
+		}
+
+		private string selectedFolder;
+		public string SelectedFolder
+		{
+			get => selectedFolder;
+			set { if (selectedFolder != value) { selectedFolder = value; OnPropertyChanged(nameof(SelectedFolder)); } }
+		}
+
+		// 数据集合
+		public ObservableCollection<PieData> WarningTypeData { get; set; }
+		public ObservableCollection<BarData> MonthData { get; set; }
+		public ObservableCollection<BarData> YearData { get; set; }
+
+		// 顶部圆弧图数据
+		public ObservableCollection<ArcData> ArcChartData { get; set; }
+
+		public HomeViewModel()
+		{
+			TotalWarnings = 123;
+			RealWarnings = 95;
+			FalseWarnings = 30;
+			WarningVideoSegments = 78;
+			VideoSegments = 345;
+			SelectedFolder = "未选择";
+
+			InitCharts();
+		}
+
+		private void InitCharts()
+		{
+			WarningTypeData = new ObservableCollection<PieData>
+			{
+				new PieData { Label="类型1", Value=40 },
+				new PieData { Label="类型2", Value=25 },
+				new PieData { Label="类型3", Value=15 },
+				new PieData { Label="类型4", Value=10 },
+				new PieData { Label="类型5", Value=5 },
+				new PieData { Label="类型6", Value=5 },
+			};
+
+			MonthData = new ObservableCollection<BarData>
+			{
+				new BarData { Category="1月", Value=20 },
+				new BarData { Category="2月", Value=30 },
+				new BarData { Category="3月", Value=25 },
+				new BarData { Category="4月", Value=40 },
+				new BarData { Category="5月", Value=35 },
+				new BarData { Category="6月", Value=15 },
+				new BarData { Category="7月", Value=27 },
+				new BarData { Category="8月", Value=55 },
+				new BarData { Category="9月", Value=5 },
+			};
+
+			YearData = new ObservableCollection<BarData>
+			{
+				new BarData { Category="2020", Value=50 },
+				new BarData { Category="2021", Value=60 },
+				new BarData { Category="2022", Value=70 },
+				new BarData { Category="2023", Value=55 },
+				new BarData { Category="2024", Value=35 },
+				new BarData { Category="2025", Value=80 }
+			};
+
+			ArcChartData = new ObservableCollection<ArcData>
+			{
+				new ArcData { Label="总告警", Value=123 },
+				new ArcData { Label="真实告警", Value=95 },
+				new ArcData { Label="误报", Value=28 },
+				new ArcData { Label="视频段数", Value=10 }
+			};
+		}
+
+		#region Commands
+		public IAsyncRelayCommand SelectVideoFolderCommand => new AsyncRelayCommand(SelectVideoFolder);
+		public IAsyncRelayCommand StartRecognitionCommand => new AsyncRelayCommand(StartRecognition);
+
+		private async Task SelectVideoFolder()
+		{
+			SelectedFolder = "C:\\Videos"; // TODO: 文件夹选择逻辑
+		}
+
+		private async Task StartRecognition()
+		{
+			RecognitionWarningCount = new Random().Next(1, 50); // TODO: 识别算法调用
+
+			// 同步更新 ArcChartData 中的某个值
+			ArcChartData[1].Value = RecognitionWarningCount; // 假设更新“真实告警”
+			OnPropertyChanged(nameof(ArcChartData));
+		}
+		#endregion
+	}
+}

@@ -1,0 +1,242 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="DroneMonitor.Pages.MapPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:esri="http://schemas.esri.com/arcgis/runtime/2013"
+             xmlns:local="clr-namespace:DroneMonitor.ViewModels"             
+             xmlns:d="http://xamarin.com/schemas/2014/forms/design"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:toolkit="clr-namespace:Esri.ArcGISRuntime.Toolkit.Maui;assembly=Esri.ArcGISRuntime.Toolkit.Maui"  
+             Title="地图视图"
+             mc:Ignorable="d">
+    <Grid>
+        <!-- 地图 -->
+        <esri:MapView x:Name="MainMapView"
+             Map="{Binding Map}" />
+        <!--Grid RowSpacing="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="32" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <esri:MapView x:Name="MainMapView" Grid.Row="1" Grid.RowSpan="2" />
+            <toolkit:SearchView GeoView="{Binding Source={Reference MainMapView}}" Grid.Row="0" Grid.RowSpan="2" />
+        </Grid>-->
+        <!-- 搜索框（左上角，宽度 300） -->
+        <!--<esri:SearchView x:Name="SearchView"
+                  WidthRequest="300"
+                  HeightRequest="40"
+                  HorizontalOptions="Start"
+                  VerticalOptions="Start"
+                  Margin="100,10,0,0"
+                  GeoView="{x:Reference MainMapView}" />-->
+        <!--<toolkit:SearchView GeoView="{Binding Source={Reference MainMapView}}"  />-->
+        <!-- 顶部按钮栏 -->
+        <!-- 顶部工具栏 -->
+        <Grid HorizontalOptions="Center"
+      VerticalOptions="Start"
+      BackgroundColor="Transparent"
+      Padding="8"
+      ColumnSpacing="6">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <!-- 测量状态开关 -->
+                <ColumnDefinition Width="Auto"/>
+                <!-- 测距 -->
+                <ColumnDefinition Width="Auto"/>
+                <!-- 测面积 -->
+                <ColumnDefinition Width="Auto"/>
+                <!-- undo -->
+                <ColumnDefinition Width="Auto"/>
+                <!-- 重置 -->
+                <ColumnDefinition Width="150"/>
+                <!-- 测量结果 -->
+            </Grid.ColumnDefinitions>
+
+            <!-- 选择测量状态按钮 -->
+            <ImageButton x:Name="MeasureToggleButton"
+                 Source="measure.png"
+                 Grid.Column="0"
+                 WidthRequest="24"
+                 HeightRequest="24"
+                 BackgroundColor="Gray"
+                 Margin="0"
+                 Padding="0"
+                 Clicked="OnToggleMeasure"/>
+
+            <!-- 测距按钮 -->
+            <ImageButton x:Name="DistanceButton"
+                 Source="measure_line.png"
+                 Grid.Column="1"
+                 WidthRequest="24"
+                 HeightRequest="24"
+                 BackgroundColor="Gray"
+                 Margin="0"
+                 Padding="0"
+                 Clicked="OnDistanceClicked"
+                 IsEnabled="False"/>
+
+            <!-- 测面积按钮 -->
+            <ImageButton x:Name="AreaButton"
+                 Source="measure_area.png"
+                 Grid.Column="2"
+                 WidthRequest="24"
+                 HeightRequest="24"
+                 BackgroundColor="Gray"
+                 Margin="0"
+                 Padding="0"
+                 Clicked="OnAreaClicked"
+                 IsEnabled="False"/>
+
+            <!-- Undo按钮 -->
+            <ImageButton x:Name="UndoButton"
+                         Source="undo.png"
+                 Grid.Column="3"
+                 WidthRequest="24"
+                 HeightRequest="24"
+                 BackgroundColor="Gray"
+                 Margin="0"
+                 Padding="0"
+                 Clicked="OnUndoClicked"/>
+
+            <!-- 重置按钮 -->
+            <ImageButton x:Name="ResetButton"
+                 Source="delete.png"
+                 Grid.Column="4"
+                 WidthRequest="24"
+                 HeightRequest="24"
+                 BackgroundColor="Gray"
+                 Margin="0"
+                 Padding="0"
+                 Clicked="OnResetClicked"/>
+
+            <!-- 测量结果 -->
+            <Label x:Name="ResultLabel"
+           Grid.Column="5"
+           TextColor="White"
+           FontSize="16"
+           VerticalOptions="Center"
+           HorizontalOptions="Start"/>
+        </Grid>
+
+        <!-- 比例尺 -->
+        <esri:ScaleLine Margin="20"
+             MapView="{x:Reference MainMapView}" />
+
+        <esri:Compass Margin="0,10,90,00"
+                  AutoHide="False"
+                  GeoView="{x:Reference MainMapView}"
+                  HeightRequest="50"
+                  WidthRequest="50" />
+
+       
+
+
+        <esri:OverviewMap Margin="0,0,0,20"                         
+                          WidthRequest="150"
+                          HeightRequest="100"
+                          HorizontalOptions="End"
+                          VerticalOptions="End"
+                          x:Name="OverviewMapControl"
+                      GeoView="{x:Reference MainMapView}" />
+       
+        <!-- 图层控制抽屉面板 -->
+        <Frame x:Name="LayerDrawer"
+               CornerRadius="12"
+               Padding="5"
+               Margin="0,40,0,0"
+               VerticalOptions="Start"
+               HorizontalOptions="Start"
+               BackgroundColor="White"
+               Opacity="0.95"
+               WidthRequest="200"
+               HasShadow="True"
+               TranslationX="-220">
+            <!-- 初始隐藏在左侧 -->            
+            <CollectionView ItemsSource="{Binding Layers}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="5" ColumnDefinitions="50,*">
+                            <Grid.GestureRecognizers>
+                                <!-- 拖拽手势 -->
+                                <DragGestureRecognizer CanDrag="True" DragStarting="OnDragStarting" />
+                                <!-- 放置手势 -->
+                                <DropGestureRecognizer AllowDrop="True" Drop="OnDrop" />
+                            </Grid.GestureRecognizers>
+                            
+                            <Switch IsToggled="{Binding IsVisible, Mode=TwoWay}" />
+                            <Label Grid.Column="1"
+                       Text="{Binding Name}"
+                       VerticalOptions="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Frame>
+              
+
+        <!-- 控制按钮（左上角） -->
+        <Button x:Name="ToggleDrawerButton"
+                Text="☰ 图层"
+                BackgroundColor="#2196F3"
+                TextColor="White"
+                CornerRadius="20"
+                Padding="10,5"
+                HorizontalOptions="Start"
+                VerticalOptions="Start"
+                Margin="10"
+                Clicked="OnToggleDrawerClicked" />
+
+       
+        <!-- 图例抽屉 -->
+        <Frame x:Name="LegendDrawer"
+            CornerRadius="12"
+            Padding="5"
+            Margin="0,70,0,0"
+            VerticalOptions="Start"
+            HorizontalOptions="End"
+            BackgroundColor="White"
+            Opacity="0.95"
+            WidthRequest="200"
+            HeightRequest="300"
+            HasShadow="True"
+            TranslationX="260">
+            <!-- 初始隐藏在右边 -->
+            <ScrollView>
+                <esri:Legend GeoView="{x:Reference MainMapView}" />
+            </ScrollView>
+        </Frame>
+
+        <!-- 图例控制按钮（右上角） -->
+        <Button x:Name="ToggleLegendButton"
+            Text="📑图例"
+            BackgroundColor="#4CAF50"
+            TextColor="White"
+            CornerRadius="20"
+            Padding="10,5"
+            HorizontalOptions="End"
+            VerticalOptions="Start"
+            Margin="70,70,10,0"
+            Clicked="OnToggleLegendClicked"/>
+       
+        <!-- Logo -->
+        <AbsoluteLayout VerticalOptions="End" HorizontalOptions="End">
+            <Label Text="浙江省测绘科学技术研究院@" 
+                   FontSize="14.5"
+                   BackgroundColor="#cccccc"
+                   TextColor="Gray"/>
+        </AbsoluteLayout>
+
+        <!-- 刷新按钮（右上角） -->
+        <Button Text="⟳ 刷新"
+                BackgroundColor="#2196F3"
+                TextColor="White"
+                CornerRadius="20"
+                Padding="10,5"
+                HorizontalOptions="End"
+                VerticalOptions="Start"
+                Margin="10"
+                Clicked="OnRefreshClicked"/>
+    </Grid>
+</ContentPage>
