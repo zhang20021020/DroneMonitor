@@ -136,7 +136,11 @@
                                 </HorizontalStackLayout>
                                 <Label Text="{Binding TrainingStatus}" FontSize="14" TextColor="DarkGreen" HorizontalOptions="Start" />
                                 <ProgressBar Progress="{Binding TrainingProgress}" />
-                                <Editor HeightRequest="150" IsReadOnly="True" Text="{Binding TrainingLog}" />
+                                <ScrollView HeightRequest="300">
+                                    <Editor Text="{Binding TrainingLog}" 
+                                    IsReadOnly="True" 
+                                          AutoSize="TextChanges" />
+                                </ScrollView>
                             </VerticalStackLayout>
                         </Frame>
 

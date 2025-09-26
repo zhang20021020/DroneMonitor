@@ -88,14 +88,14 @@ namespace DroneMonitor.ViewModels
             set { _epochs = value; OnPropertyChanged(); }
         }
 
-        private int _batchSize = 2; // 默认 2
+        private int _batchSize = 8; // 默认 8
         public int BatchSize
         {
             get => _batchSize;
             set { _batchSize = value; OnPropertyChanged(); }
         }
 
-        private int _imageSize = 640; // 默认 640
+        private int _imageSize = 320; // 默认 320
         public int ImageSize
         {
             get => _imageSize;
@@ -147,8 +147,7 @@ namespace DroneMonitor.ViewModels
         }
 
         // ========== 命令 ==========
-        public ICommand SelectTrainFolderCommand { get; }
-        public ICommand SelectValFolderCommand { get; set; }
+
         public ICommand StartRecognitionCommand { get; set; }
         public ICommand ViewTableCommand { get; set; }
         public ICommand ViewMapCommand { get; set; }
@@ -204,8 +203,7 @@ namespace DroneMonitor.ViewModels
 
             ModelCount = types.Length;
 
-            SelectTrainFolderCommand = new Command(async () => await SelectTrainFolderAsync());
-            SelectValFolderCommand = new Command(async () => await SelectValFolderAsync());
+            
             //
             SelectTrainFileCommand = new Command(async () => await SelectTrainFileAsync());
             SelectModelFileCommand = new Command(async () => await SelectModelFileAsync());
@@ -225,45 +223,7 @@ namespace DroneMonitor.ViewModels
                 Shell.Current.GoToAsync("//mapPage?itemId=" + "");
             });
         }
-        private async Task<string> SelectFolderAsync()
-        {
-            string foldStr = null;
-#if WINDOWS
-            var folderPicker = new Windows.Storage.Pickers.FolderPicker();
-            folderPicker.FileTypeFilter.Add("*");
-            var hwnd = ((MauiWinUIWindow)App.Current.Windows[0].Handler.PlatformView).WindowHandle;
-            WinRT.Interop.InitializeWithWindow.Initialize(folderPicker, hwnd);
-						
-            var folder = await folderPicker.PickSingleFolderAsync();
-            if (folder != null)
-			{
-				foldStr = folder.Path;
-				CanTrain = true;
-				(TrainCommand as Command)?.ChangeCanExecute();				
-			}			
-#else
-            await App.Current!.MainPage!.DisplayAlert("提示", "仅在 Windows 下支持文件夹选择", "确定");
-#endif
-            return foldStr;
-        }
 
-        private async Task SelectTrainFolderAsync()
-        {
-            var folder = await SelectFolderAsync();
-            if (!string.IsNullOrEmpty(folder))
-            {
-                SelectedTrainFolder = folder;
-            }
-        }
-
-        private async Task SelectValFolderAsync()
-        {
-            var folder = await SelectFolderAsync();
-            if (!string.IsNullOrEmpty(folder))
-            {
-                SelectedValFolder = folder;
-            }
-        }
         // 选择数据集文件
         private async Task SelectTrainFileAsync()
         {
@@ -319,6 +279,7 @@ namespace DroneMonitor.ViewModels
         }
 
         // 调用后端训练 (支持实时日志)
+        // 调用后端训练 (支持实时日志)
         private async Task TrainAsync()
         {
             IsTraining = true;
@@ -342,15 +303,18 @@ namespace DroneMonitor.ViewModels
                 var json = JsonSerializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var request = new HttpRequestMessage(HttpMethod.Post, "http://127.0.0.1:5000/api/train/")
+                // 启动训练
+                var startResp = await client.PostAsync("http://127.0.0.1:5000/api/train/", content);
+                if (!startResp.IsSuccessStatusCode)
                 {
-                    Content = content
-                };
+                    TrainingStatus = "训练启动失败 ";
+                    return;
+                }
 
-                // 使用流式读取响应
-                var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-
-                using var stream = await response.Content.ReadAsStreamAsync();
+                // 启动状态检测循环
+                _ = CheckStatusLoop();
+                // 2️⃣ 再订阅日志 (SSE)
+                using var stream = await client.GetStreamAsync("http://127.0.0.1:5000/api/train/logs");
                 using var reader = new StreamReader(stream);
 
                 while (!reader.EndOfStream)
@@ -363,10 +327,13 @@ namespace DroneMonitor.ViewModels
                         {
                             TrainingLog += msg + "\n";
                         });
+
+                        if (msg.Contains("训练已结束") || msg.Contains("best.pt"))
+                        {
+                            TrainingStatus = "训练完成 ✅";
+                        }
                     }
                 }
-
-                TrainingStatus = "训练完成 ✅";
             }
             catch (Exception ex)
             {
@@ -375,6 +342,35 @@ namespace DroneMonitor.ViewModels
             }
 
             IsTraining = false;
+        }
+
+        private async Task CheckStatusLoop()
+        {
+            using var client = new HttpClient();
+
+            while (IsTraining) // 只要训练标志为 true，就不断检查
+            {
+                try
+                {
+                    var resp = await client.GetStringAsync("http://127.0.0.1:5000/api/train/status");
+                    if (resp.Contains("\"running\": false"))
+                    {
+                        TrainingStatus = "训练进程已结束 ✅";
+                        IsTraining = false;
+                        break;
+                    }
+                    else
+                    {
+                        TrainingStatus = "训练中... ⏳";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    TrainingLog += $"状态检测失败: {ex.Message}\n";
+                }
+
+                await Task.Delay(5000); // 每 5 秒检查一次
+            }
         }
 
         // 通知绑定
