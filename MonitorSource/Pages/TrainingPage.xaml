@@ -53,41 +53,37 @@
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="📑 数据配置" FontAttributes="Bold" FontSize="16"/>
 
-                                <!-- 训练集路径 -->
+                                <!-- 数据集路径 -->
                                 <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <Label Text="训练集路径:" WidthRequest="100" VerticalOptions="Center"/>
-                                    <Entry x:Name="TrainPathEntry" Placeholder="选择训练集路径" Grid.Column="1" Text="{Binding SelectedTrainFolder}" HorizontalOptions="FillAndExpand"/>
-                                    <Button Text="📂 选择" 
-                                            Command="{Binding SelectTrainFolderCommand}" 
-                                            BackgroundColor="#9C27B0"
-                                            TextColor="White"
-                                            WidthRequest="100"
-                                            Grid.Column="2"/>
+                                    <Label Text="数据集路径:" WidthRequest="100" VerticalOptions="Center"/>
+                                    <Entry Text="{Binding SelectedTrainFile}" 
+                                        Placeholder="选择数据集文件 (.yaml)" 
+                                        Grid.Column="1" 
+                                        HorizontalOptions="FillAndExpand"/>
+                                    <Button Text="📂 选择"
+                                        Command="{Binding SelectTrainFileCommand}"
+                                        BackgroundColor="#9C27B0"
+                                        TextColor="White"
+                                        WidthRequest="100"
+                                        Grid.Column="2"/>
                                 </Grid>
 
-                                <!-- 验证集路径 -->
+                                <!-- 模型路径 -->
                                 <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <Label Text="验证集路径:" WidthRequest="100" VerticalOptions="Center"/>
-                                    <Entry x:Name="ValPathEntry" Placeholder="选择验证集路径" Grid.Column="1" Text="{Binding SelectedValFolder}" HorizontalOptions="FillAndExpand"/>
-                                    <Button Text="📂 选择" 
-                                            Command="{Binding SelectValFolderCommand}" 
-                                            BackgroundColor="#9C27B0"
-                                            TextColor="White"
-                                            WidthRequest="100"
-                                            Grid.Column="2"/>
+                                    <Label Text="模型路径:" WidthRequest="100" VerticalOptions="Center"/>
+                                    <Entry Text="{Binding SelectedModelFile}" 
+                                        Placeholder="选择模型文件 (.yaml / .pt)" 
+                                        Grid.Column="1" 
+                                        HorizontalOptions="FillAndExpand"/>
+                                    <Button Text="📂 选择"
+                                        Command="{Binding SelectModelFileCommand}"
+                                        BackgroundColor="#9C27B0"
+                                        TextColor="White"
+                                        WidthRequest="100"
+                                        Grid.Column="2"/>
                                 </Grid>
 
-                                <!-- 类别数 + 图像大小 + 批大小 -->
-                                <Grid ColumnDefinitions="Auto,150,Auto,150,Auto,150" ColumnSpacing="12">
-                                    <Label Text="类别数:" Grid.Column="0" VerticalOptions="Center"/>
-                                    <Entry x:Name="ClassEntry" Keyboard="Numeric" Text="5" Grid.Column="1" WidthRequest="150"/>
 
-                                    <Label Text="图像大小:" Grid.Column="2" VerticalOptions="Center"/>
-                                    <Entry x:Name="ImgSizeEntry" Keyboard="Numeric" Text="640" Grid.Column="3" WidthRequest="150"/>
-
-                                    <Label Text="批大小:" Grid.Column="4" VerticalOptions="Center"/>
-                                    <Entry x:Name="BatchEntry" Keyboard="Numeric" Text="16" Grid.Column="5" WidthRequest="150"/>
-                                </Grid>
                             </VerticalStackLayout>
                         </Frame>
 
@@ -101,54 +97,22 @@
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="🛠️ 训练参数" FontAttributes="Bold" FontSize="16"/>
 
-                                <!-- 模型选择 -->
-                                <HorizontalStackLayout>
-                                    <Label Text="模型:" WidthRequest="100"/>
-                                    <Picker x:Name="ModelPicker" WidthRequest="300">
-                                        <Picker.Items>
-                                            <x:String>yolov8n</x:String>
-                                            <x:String>yolov8s</x:String>
-                                            <x:String>yolov8m</x:String>
-                                            <x:String>yolov8l</x:String>
-                                            <x:String>yolov8x</x:String>
-                                        </Picker.Items>
-                                    </Picker>
-                                </HorizontalStackLayout>
-
-                                <!-- 训练轮数 + 学习率 -->
                                 <HorizontalStackLayout>
                                     <Label Text="训练轮数:" WidthRequest="100"/>
-                                    <Entry x:Name="EpochsEntry" Keyboard="Numeric" Text="100" WidthRequest="200"/>
+                                    <Entry Text="{Binding Epochs}" Keyboard="Numeric" WidthRequest="200"/>
 
-                                    <Label Text="     学习率:" WidthRequest="100"/>
-                                    <Entry x:Name="LrEntry" Keyboard="Numeric" Text="0.01" WidthRequest="200"/>
+                                    <Label Text="图像大小:" WidthRequest="100"/>
+                                    <Entry Text="{Binding ImageSize}" Keyboard="Numeric" WidthRequest="200"/>
                                 </HorizontalStackLayout>
 
-                                <!-- 优化器 + 权重衰减 -->
                                 <HorizontalStackLayout>
-                                    <Label Text="优化器:" WidthRequest="100"/>
-                                    <Picker x:Name="OptPicker" WidthRequest="200">
-                                        <Picker.Items>
-                                            <x:String>SGD</x:String>
-                                            <x:String>Adam</x:String>
-                                            <x:String>AdamW</x:String>
-                                        </Picker.Items>
-                                    </Picker>
+                                    <Label Text="GPU编号/CPU:" WidthRequest="100"/>
+                                    <Entry Text="{Binding Device}" WidthRequest="200"/>
 
-                                    <Label Text="     权重衰减:" WidthRequest="100"/>
-                                    <Entry x:Name="WeightDecayEntry" Keyboard="Numeric" Text="0.0005" WidthRequest="200"/>
+                                    <Label Text="批次大小:" WidthRequest="100"/>
+                                    <Entry Text="{Binding BatchSize}" Keyboard="Numeric" WidthRequest="200"/>
                                 </HorizontalStackLayout>
 
-                                <!-- 数据增强 -->
-                                <HorizontalStackLayout>
-                                    <Label Text="数据增强:" WidthRequest="100"/>
-                                    <CheckBox/>
-                                    <Label Text="Mosaic"/>
-                                    <CheckBox/>
-                                    <Label Text="MixUp"/>
-                                    <CheckBox/>
-                                    <Label Text="Flip"/>
-                                </HorizontalStackLayout>
                             </VerticalStackLayout>
                         </Frame>
                     </VerticalStackLayout>
@@ -168,7 +132,7 @@
                                 <Label Text="⚙️ 训练控制" FontAttributes="Bold" FontSize="16"/>
                                 <HorizontalStackLayout>
                                     <Button Text="▶️ 开始训练" Command="{Binding TrainCommand}" BackgroundColor="DodgerBlue" TextColor="White"/>
-                                    <Button Text="⏹ 停止训练" Command="{Binding StopCommand}" BackgroundColor="Tomato" TextColor="White"/>
+                                    <!-- <Button Text="⏹ 停止训练" Command="{Binding StopCommand}" BackgroundColor="Tomato" TextColor="White"/> -->
                                 </HorizontalStackLayout>
                                 <Label Text="{Binding TrainingStatus}" FontSize="14" TextColor="DarkGreen" HorizontalOptions="Start" />
                                 <ProgressBar Progress="{Binding TrainingProgress}" />
