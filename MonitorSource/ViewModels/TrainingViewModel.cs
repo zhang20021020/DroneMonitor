@@ -280,11 +280,13 @@ namespace DroneMonitor.ViewModels
 
         // 调用后端训练 (支持实时日志)
         // 调用后端训练 (支持实时日志)
+        // ✅【修改点】重写 TrainAsync：使用 SSE 分帧解析（空行作为一帧结束），
+        //    识别 [train-start]/[train-exit]，并做安全的日志追加（带截断）。
         private async Task TrainAsync()
         {
             IsTraining = true;
             TrainingStatus = "训练开始...";
-            TrainingLog = "";
+            TrainingLog = string.Empty;
 
             try
             {
@@ -303,52 +305,128 @@ namespace DroneMonitor.ViewModels
                 var json = JsonSerializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                // 启动训练
+                // 1) 启动训练
                 var startResp = await client.PostAsync("http://127.0.0.1:5000/api/train/", content);
                 if (!startResp.IsSuccessStatusCode)
                 {
-                    TrainingStatus = "训练启动失败 ";
+                    TrainingStatus = "训练启动失败";
+                    IsTraining = false;
                     return;
                 }
 
-                // 启动状态检测循环
+                // 2) 启动状态检测循环（后台）
                 _ = CheckStatusLoop();
-                // 2️⃣ 再订阅日志 (SSE)
-                using var stream = await client.GetStreamAsync("http://127.0.0.1:5000/api/train/logs");
-                using var reader = new StreamReader(stream);
 
-                while (!reader.EndOfStream)
+                // 3) 订阅 SSE（按帧解析：空行结束一帧）
+                //    注意：GetStreamAsync 虽可用，但用 GetAsync+ResponseHeadersRead 更稳
+                using var resp = await client.GetAsync(
+                    "http://127.0.0.1:5000/api/train/logs",
+                    HttpCompletionOption.ResponseHeadersRead
+                );
+                resp.EnsureSuccessStatusCode();
+
+                using var stream = await resp.Content.ReadAsStreamAsync();
+                using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+
+                var frameBuilder = new StringBuilder(); // 累积当前事件帧中的所有 data 行
+                string? line;
+
+                void FlushFrame()
                 {
-                    var line = await reader.ReadLineAsync();
-                    if (!string.IsNullOrEmpty(line) && line.StartsWith("data:"))
+                    // 将当前帧（可能包含多行 data）拼成一个消息
+                    var msg = frameBuilder.ToString();
+                    frameBuilder.Clear();
+
+                    if (string.IsNullOrWhiteSpace(msg)) return;
+
+                    // 处理特殊控制消息
+                    if (msg == "[train-start]")
                     {
-                        var msg = line.Substring(5).Trim();
                         MainThread.BeginInvokeOnMainThread(() =>
                         {
-                            TrainingLog += msg + "\n";
+                            TrainingStatus = "训练已启动 ⏳";
                         });
-
-                        if (msg.Contains("训练已结束") || msg.Contains("best.pt"))
+                        return;
+                    }
+                    if (msg == "[train-exit]")
+                    {
+                        MainThread.BeginInvokeOnMainThread(() =>
                         {
                             TrainingStatus = "训练完成 ✅";
-                        }
+                            IsTraining = false; // 驱动停止状态轮询
+                        });
+                        return;
                     }
+
+                    // 普通日志：追加显示并做长度裁剪（防止字符串过大导致卡顿）
+                    MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        AppendLogSafe(msg + "\n");
+                    });
                 }
+
+                while ((line = await reader.ReadLineAsync()) != null)
+                {
+                    if (line.Length == 0)
+                    {
+                        // 空行 -> 一帧结束
+                        FlushFrame();
+                        continue;
+                    }
+
+                    // 只处理 data: 字段；其他字段可按需扩展（如 event: id: retry:）
+                    if (line.StartsWith("data:"))
+                    {
+                        var data = line.Substring(5).TrimStart(); // 去掉 "data:" 与前空格
+                                                                  // 多个 data: 行需要按顺序拼接成同一帧
+                        if (frameBuilder.Length > 0)
+                            frameBuilder.Append('\n');
+                        frameBuilder.Append(data);
+                    }
+                    // 其他字段忽略即可（如需支持 event: 可在此扩展）
+                }
+
+                // 结束前 flush 一下未结束的帧
+                FlushFrame();
             }
             catch (Exception ex)
             {
                 TrainingStatus = "训练失败 ❌";
-                TrainingLog += $"错误: {ex.Message}\n";
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    AppendLogSafe($"错误: {ex.Message}\n");
+                });
             }
-
-            IsTraining = false;
+            finally
+            {
+                // 若 SSE 循环跳出但状态轮询还在跑，这里兜底置 false
+                IsTraining = false;
+            }
         }
+        // ✅【新增方法】安全地向 TrainingLog 追加，并限制最大长度，避免 UI 卡顿。
+        //    你可以根据需要调整 MAX_LEN（这里 200_000 字符 ~ 200KB 文本）
+        private void AppendLogSafe(string text, int MAX_LEN = 200_000)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+
+            // 直接拼接（保持你的绑定逻辑不变）
+            TrainingLog += text;
+
+            // 过长时裁剪尾部为主（保留最新日志）
+            if (TrainingLog.Length > MAX_LEN)
+            {
+                // 保留最后 80% 的新内容
+                int keep = (int)(MAX_LEN * 0.8);
+                TrainingLog = TrainingLog.Substring(TrainingLog.Length - keep);
+            }
+        }
+
 
         private async Task CheckStatusLoop()
         {
             using var client = new HttpClient();
 
-            while (IsTraining) // 只要训练标志为 true，就不断检查
+            while (IsTraining)
             {
                 try
                 {
@@ -366,13 +444,12 @@ namespace DroneMonitor.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    TrainingLog += $"状态检测失败: {ex.Message}\n";
+                    AppendLogSafe($"状态检测失败: {ex.Message}\n");
                 }
 
-                await Task.Delay(5000); // 每 5 秒检查一次
+                await Task.Delay(5000);
             }
         }
-
         // 通知绑定
         public event PropertyChangedEventHandler PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string name = null) =>
