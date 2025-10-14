@@ -120,7 +120,7 @@ namespace DroneMonitor.ViewModels
             set { _selectedTrainFile = value; OnPropertyChanged(); }
         }
 
-        private string _selectedModelFile = @"E:\myRsearch\ultralytics\ultralytics\cfg\models\11\yolo11-pose.yaml";
+        private string _selectedModelFile = @"E:\myRsearch\ultralytics\ultralytics\cfg\models\11\yolo11.yaml";
         public string SelectedModelFile
         {
             get => _selectedModelFile;
